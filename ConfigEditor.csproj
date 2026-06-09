@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>ConfigEditor</AssemblyName>
+    <RootNamespace>ConfigEditor</RootNamespace>
+    <ApplicationIcon />
+    <StartupObject>ConfigEditor.Program</StartupObject>
+    <Platforms>AnyCPU;x64;ARM32</Platforms>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <PlatformTarget>x64</PlatformTarget>
+    <!--
+      ProjectGuid is not required by SDK-style projects, but Visual Studio
+      tooling, NuGet operations, and some extensions still expect it.
+      Without it VS pops "Could not retrieve project guid" when running
+      package restores or certain solution-level commands.
+    -->
+    <ProjectGuid>{1FB0EF1B-17C8-4F06-BD7A-88D9C0131840}</ProjectGuid>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="DLL\MVCAMSDK_X64.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="DLL\MVCAMSDK_X64.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="Basler.Pylon">
+		  <HintPath>DLL\Basler.Pylon.dll</HintPath>
+		</Reference>
+		<Reference Include="MvCameraControl">
+			<HintPath>DLL\MvCameraControl.dll</HintPath>
+		</Reference>
+
+		<Reference Include="CameraApi">
+			<HintPath>DLL\CameraApi.dll</HintPath>
+		</Reference>
+
+		<Reference Include="MVCAMSDK">
+			<HintPath>DLL\MVCAMSDK.dll</HintPath>
+		</Reference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Required for ConfigurationManager on .NET 6+ (App.config read/write) -->
+		<PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.1" />
+		<!-- SQLite persistence for Hardware / Product / Camera config tabs -->
+		<PackageReference Include="Microsoft.Data.Sqlite" Version="6.0.25" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Update="DLL\Basler.Pylon.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	</ItemGroup>
+
+</Project>

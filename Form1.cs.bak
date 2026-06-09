@@ -1,0 +1,726 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+using System.Xml;
+using System.Drawing.Imaging;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.Text;
+using System.Text.Json;
+
+
+namespace ConfigEditor
+{
+    public partial class Form1 : Form
+    {
+        private string _settingsPath = "Settings.xml";
+        private string _weightDataPath = "WeightDatas.xml";
+
+        private int _cameraHandle = 0;
+        private bool _lastSensorState = false;
+        private Timer _cameraTimer = new Timer();
+        private IntPtr _rgbBuffer = IntPtr.Zero;
+
+
+
+        public Form1()
+        {
+            InitializeComponent();
+            LoadSettings();
+            LoadWeightData();
+            LoadCameraProducts();
+            _cameraTimer.Interval = 30;
+            _cameraTimer.Tick += CameraTimer_Tick;
+        }
+
+        public class MindVisionSDK
+        {
+            public const uint CAMERA_MEDIA_TYPE_BGR8 = 0x02180014;
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraSetIspOutFormat(
+    int hCamera,
+    uint MediaType);
+
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraImageProcess(
+    int hCamera,
+    IntPtr pbyIn,
+    IntPtr pbyOut,
+    ref tSdkFrameHead pFrameHead);
+
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraUnInit(int hCamera);
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraSdkInit(int iLanguageSel);
+
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraEnumerateDevice(
+    [Out] tSdkCameraDevInfo[] pCameraList,
+    ref int piNums);
+
+
+            [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+            public struct tSdkCameraDevInfo
+            {
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+                public string acProductSeries;
+
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+                public string acProductName;
+
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+                public string acFriendlyName;
+
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+                public string acLinkName;
+
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+                public string acDriverVersion;
+
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+                public string acSensorType;
+
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+                public string acPortType;
+
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+                public string acSn;
+
+                public uint uInstance;
+            }
+
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraInit(
+        ref tSdkCameraDevInfo pCameraInfo,
+        int emParamLoadMode,
+        int emTeam,
+        ref int pCameraHandle);
+
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraPlay(int hCamera);
+
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraGetIOState(int hCamera, int iInputIOIndex, ref uint puState);
+
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraSetTriggerMode(int hCamera, int iModeSel);
+
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraGetImageBuffer(
+    int hCamera,
+    out tSdkFrameHead pFrameHead,
+    out IntPtr pbyBuffer,
+    uint wTimes);
+
+            [DllImport("MVCAMSDK_X64.dll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern int CameraReleaseImageBuffer(
+                int hCamera,
+                IntPtr pbyBuffer);
+
+
+            [StructLayout(LayoutKind.Sequential)]
+            public struct tSdkFrameHead
+            {
+                public uint uiMediaType;
+                public uint uBytes;
+                public int iWidth;
+                public int iHeight;
+                public int iWidthZoomSw;
+                public int iHeightZoomSw;
+                public bool bIsTrigger;
+                public uint uiTimeStamp;
+                public uint uiExpTime;
+                public float fAnalogGain;
+                public int iGamma;
+                public int iContrast;
+                public int iSaturation;
+                public float fRgain;
+                public float fGgain;
+                public float fBgain;
+            }
+        }
+
+        // ─────────────────────────────────────────────
+        //  XML LOAD
+        // ─────────────────────────────────────────────
+
+        private void LoadSettings()
+        {
+            if (!File.Exists(_settingsPath)) return;
+            try
+            {
+                XmlDocument doc = new XmlDocument();
+                doc.Load(_settingsPath);
+
+                // Company Settings
+                txtCompanyName.Text   = GetNode(doc, "CompanyName");
+                txtCompanyId.Text     = GetNode(doc, "CompanyId");
+                txtState.Text         = GetNode(doc, "State");
+                txtDistrict.Text      = GetNode(doc, "District");
+                txtAddress.Text       = GetNode(doc, "Address");
+                txtLat.Text           = GetNode(doc, "Lat");
+                txtLon.Text           = GetNode(doc, "Lon");
+                txtTcpIpAddress.Text  = GetNode(doc, "TcpIpAddress");
+                txtTcpIpPort.Text     = GetNode(doc, "TcpIpPort");
+                chkUseTcp.Checked     = GetNode(doc, "UseTcp") == "true";
+                chkIsResetNegated.Checked = GetNode(doc, "IsResetNegated") == "true";
+                txtCrateResetHour.Text   = GetNode(doc, "CrateResetHour");
+                txtCrateResetMinute.Text = GetNode(doc, "CrateResetMinute");
+
+                txtCameraName.Text = GetNode(doc, "CameraName");
+                txtCameraSerial.Text = GetNode(doc, "CameraSerial");
+                txtCameraIP.Text = GetNode(doc, "CameraIP");
+                txtCameraExposure.Text = GetNode(doc, "Exposure");
+                txtCameraGain.Text = GetNode(doc, "Gain");
+
+                // Machine / WeightReaderConfig
+                XmlNode wrc = doc.SelectSingleNode("//WeightReaderConfig");
+                if (wrc != null)
+                {
+                    txtComPort.Text           = wrc["ComPort"]?.InnerText ?? "";
+                    txtBaudRate.Text          = wrc["BaudRate"]?.InnerText ?? "";
+                    cmbParity.Text            = wrc["Parity"]?.InnerText ?? "Even";
+                    txtDataBits.Text          = wrc["DataBits"]?.InnerText ?? "";
+                    cmbStopBits.Text          = wrc["StopBits"]?.InnerText ?? "One";
+                    txtTriggerDelay.Text      = wrc["TriggerDelay"]?.InnerText ?? "";
+                    txtOnTime.Text            = wrc["OnTime"]?.InnerText ?? "";
+                    txtProcessTimeBuffer.Text = wrc["ProcessTimeBuffer"]?.InnerText ?? "";
+                    txtPreWaitTime.Text       = wrc["PreWaitTime"]?.InnerText ?? "";
+                    txtPostWaitTime.Text      = wrc["PostWaitTime"]?.InnerText ?? "";
+                    txtIPAddress.Text         = wrc["IPAddress"]?.InnerText ?? "";
+                    txtHost.Text              = wrc["Host"]?.InnerText ?? "";
+                    txtPort.Text              = wrc["Port"]?.InnerText ?? "";
+                    chkUseSerialPort.Checked  = wrc["UseSerialPort"]?.InnerText == "true";
+                    chkUseReject.Checked      = wrc["UseReject"]?.InnerText == "true";
+                    chkUseModBus.Checked      = wrc["UseModBus"]?.InnerText == "true";  // from MachineConfig
+                    chkModBusTCP.Checked      = wrc["ModBusTCP"]?.InnerText == "true";
+                    chkModBusRejection.Checked= wrc["ModBusRejection"]?.InnerText == "true";
+                    txtModBusIP.Text          = wrc["ModBusIP"]?.InnerText ?? "";
+                    txtModBusPort.Text        = wrc["ModBusPort"]?.InnerText ?? "";
+                    txtModBusDeviceId.Text    = wrc["ModBusDeviceId"]?.InnerText ?? "";
+                    txtModBusDelay.Text       = wrc["ModBusDelay"]?.InnerText ?? "";
+                    txtModBusTimeout.Text     = wrc["ModBusTimeOut"]?.InnerText ?? "";
+                }
+
+                // Shifts
+                XmlNodeList shifts = doc.SelectNodes("//ShiftInfo");
+                dgvShifts.Rows.Clear();
+                if (shifts != null)
+                    foreach (XmlNode s in shifts)
+                        dgvShifts.Rows.Add(s["ShiftName"]?.InnerText, s["Start"]?.InnerText, s["End"]?.InnerText);
+
+                // S3
+                txtBucketName.Text  = GetNode(doc, "BucketName");
+                txtAWSRegion.Text   = GetNode(doc, "AWSRegion");
+                txtAccessKey.Text   = GetNode(doc, "AccessKey");
+                txtAccessSecret.Text= GetNode(doc, "AccessSecret");
+                chkUseS3.Checked   = GetNode(doc, "UseS3") == "true";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading Settings.xml:\n" + ex.Message, "Load Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadWeightData()
+        {
+            if (!File.Exists(_weightDataPath)) return;
+            try
+            {
+                XmlDocument doc = new XmlDocument();
+                doc.Load(_weightDataPath);
+
+                // Default
+                XmlNode def = doc.SelectSingleNode("//Default");
+                if (def != null)
+                {
+                    txtDefaultProduct.Text  = def["Product"]?.InnerText ?? "";
+                    txtDefaultMin.Text      = def["MinWeight"]?.InnerText ?? "";
+                    txtDefaultMax.Text      = def["MaxWeight"]?.InnerText ?? "";
+                }
+
+                // Weight list
+                dgvWeights.Rows.Clear();
+                XmlNodeList weights = doc.SelectNodes("//Weights/WeightConfig");
+                if (weights != null)
+                    foreach (XmlNode w in weights)
+                        dgvWeights.Rows.Add(w["Product"]?.InnerText, w["MinWeight"]?.InnerText, w["MaxWeight"]?.InnerText);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading WeightDatas.xml:\n" + ex.Message, "Load Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadCameraProducts()
+        {
+            cmbCameraProduct.Items.Clear();
+
+            string[] products = new string[] 
+            {
+                "FULL_CREAM_MILK_130ml", "FULL_CREAM_MILK_200ml", "FULL_CREAM_MILK_250ml",
+                "FULL_CREAM_MILK_500ml", "FULL_CREAM_MILK_1000ml", "FULL_CREAM_MILK_2000ml",
+                "FULL_CREAM_MILK_5500ml", "STANDARDISED_MILK_140ml", "STANDARDISED_MILK_230ml",
+                "STANDARDISED_MILK_475ml", "STANDARDISED_MILK_500ml", "STANDARDISED_MILK_950ml",
+                "STANDARDISED_MILK_1000ml", "STANDARDISED_MILK_5000ml", "COW_MILK_180ml",
+                "COW_MILK_425ml", "COW_MILK_500ml", "COW_MILK_1000ml", "COW_MILK_5500ml",
+                "TONED_MILK_160ml", "TONED_MILK_450ml", "TONED_MILK_500ml", "TONED_MILK_1000ml",
+                "CURD_180ml", "CURD_500ml", "CURD_1000ml", "CURD_5500ml", "Other"
+            };
+
+            cmbCameraProduct.Items.AddRange(products);
+
+            if (cmbCameraProduct.Items.Count > 0)
+                cmbCameraProduct.SelectedIndex = 0;
+        }
+
+        
+
+        // ─────────────────────────────────────────────
+        //  XML SAVE
+        // ─────────────────────────────────────────────
+
+        private void btnSaveHardware_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                XmlDocument doc = File.Exists(_settingsPath) ? LoadDoc(_settingsPath) : new XmlDocument();
+                if (doc.DocumentElement == null)
+                {
+                    doc.AppendChild(doc.CreateXmlDeclaration("1.0", null, null));
+                    doc.AppendChild(doc.CreateElement("ApplicationConfig"));
+                }
+
+                SetNode(doc, "ApplicationConfig/CompanySettings/CompanyName",   txtCompanyName.Text);
+                SetNode(doc, "ApplicationConfig/CompanySettings/CompanyId",     txtCompanyId.Text);
+                SetNode(doc, "ApplicationConfig/CompanySettings/State",         txtState.Text);
+                SetNode(doc, "ApplicationConfig/CompanySettings/District",      txtDistrict.Text);
+                SetNode(doc, "ApplicationConfig/CompanySettings/Address",       txtAddress.Text);
+                SetNode(doc, "ApplicationConfig/CompanySettings/Lat",           txtLat.Text);
+                SetNode(doc, "ApplicationConfig/CompanySettings/Lon",           txtLon.Text);
+                SetNode(doc, "ApplicationConfig/CompanySettings/TcpIpAddress",  txtTcpIpAddress.Text);
+                SetNode(doc, "ApplicationConfig/CompanySettings/TcpIpPort",     txtTcpIpPort.Text);
+                SetNode(doc, "ApplicationConfig/CompanySettings/UseTcp",        chkUseTcp.Checked ? "true" : "false");
+                SetNode(doc, "ApplicationConfig/CompanySettings/IsResetNegated",chkIsResetNegated.Checked ? "true" : "false");
+                SetNode(doc, "ApplicationConfig/CompanySettings/CrateResetHour",  txtCrateResetHour.Text);
+                SetNode(doc, "ApplicationConfig/CompanySettings/CrateResetMinute",txtCrateResetMinute.Text);
+
+                SetNode(doc, "ApplicationConfig/S3Settings/UseS3",       chkUseS3.Checked ? "true" : "false");
+                SetNode(doc, "ApplicationConfig/S3Settings/BucketName",  txtBucketName.Text);
+                SetNode(doc, "ApplicationConfig/S3Settings/AWSRegion",   txtAWSRegion.Text);
+                SetNode(doc, "ApplicationConfig/S3Settings/AccessKey",   txtAccessKey.Text);
+                SetNode(doc, "ApplicationConfig/S3Settings/AccessSecret",txtAccessSecret.Text);
+
+                SetNode(doc, "ApplicationConfig/CameraConfig/CameraName", txtCameraName.Text);
+                SetNode(doc, "ApplicationConfig/CameraConfig/CameraSerial", txtCameraSerial.Text);
+                SetNode(doc, "ApplicationConfig/CameraConfig/CameraIP", txtCameraIP.Text);
+                SetNode(doc, "ApplicationConfig/CameraConfig/Exposure", txtCameraExposure.Text);
+                SetNode(doc, "ApplicationConfig/CameraConfig/Gain", txtCameraGain.Text);
+
+                // WeightReaderConfig
+                string wrcPath = "ApplicationConfig/Machines/MachineConfig/WeightReaderConfig";
+                SetNode(doc, wrcPath + "/ComPort",           txtComPort.Text);
+                SetNode(doc, wrcPath + "/BaudRate",          txtBaudRate.Text);
+                SetNode(doc, wrcPath + "/Parity",            cmbParity.Text);
+                SetNode(doc, wrcPath + "/DataBits",          txtDataBits.Text);
+                SetNode(doc, wrcPath + "/StopBits",          cmbStopBits.Text);
+                SetNode(doc, wrcPath + "/TriggerDelay",      txtTriggerDelay.Text);
+                SetNode(doc, wrcPath + "/OnTime",            txtOnTime.Text);
+                SetNode(doc, wrcPath + "/ProcessTimeBuffer", txtProcessTimeBuffer.Text);
+                SetNode(doc, wrcPath + "/PreWaitTime",       txtPreWaitTime.Text);
+                SetNode(doc, wrcPath + "/PostWaitTime",      txtPostWaitTime.Text);
+                SetNode(doc, wrcPath + "/IPAddress",         txtIPAddress.Text);
+                SetNode(doc, wrcPath + "/Host",              txtHost.Text);
+                SetNode(doc, wrcPath + "/Port",              txtPort.Text);
+                SetNode(doc, wrcPath + "/UseSerialPort",     chkUseSerialPort.Checked ? "true" : "false");
+                SetNode(doc, wrcPath + "/UseReject",         chkUseReject.Checked ? "true" : "false");
+                SetNode(doc, wrcPath + "/ModBusTCP",         chkModBusTCP.Checked ? "true" : "false");
+                SetNode(doc, wrcPath + "/ModBusRejection",   chkModBusRejection.Checked ? "true" : "false");
+                SetNode(doc, wrcPath + "/ModBusIP",          txtModBusIP.Text);
+                SetNode(doc, wrcPath + "/ModBusPort",        txtModBusPort.Text);
+                SetNode(doc, wrcPath + "/ModBusDeviceId",    txtModBusDeviceId.Text);
+                SetNode(doc, wrcPath + "/ModBusDelay",       txtModBusDelay.Text);
+                SetNode(doc, wrcPath + "/ModBusTimeOut",     txtModBusTimeout.Text);
+
+                
+
+                doc.Save(_settingsPath);
+                MessageBox.Show("Settings.xml saved successfully!", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error saving:\n" + ex.Message, "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSaveProduct_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                XmlDocument doc = new XmlDocument();
+                doc.AppendChild(doc.CreateXmlDeclaration("1.0", null, null));
+                XmlElement root = doc.CreateElement("WeightConfigCollection");
+                doc.AppendChild(root);
+
+                // Default
+                XmlElement def = doc.CreateElement("Default");
+                AppendChild(doc, def, "Product",   txtDefaultProduct.Text);
+                AppendChild(doc, def, "MinWeight", txtDefaultMin.Text);
+                AppendChild(doc, def, "MaxWeight", txtDefaultMax.Text);
+                root.AppendChild(def);
+
+                // Weights list
+                XmlElement weights = doc.CreateElement("Weights");
+                foreach (DataGridViewRow row in dgvWeights.Rows)
+                {
+                    if (row.IsNewRow) continue;
+                    XmlElement wc = doc.CreateElement("WeightConfig");
+                    AppendChild(doc, wc, "Product",   row.Cells[0].Value?.ToString() ?? "");
+                    AppendChild(doc, wc, "MinWeight", row.Cells[1].Value?.ToString() ?? "");
+                    AppendChild(doc, wc, "MaxWeight", row.Cells[2].Value?.ToString() ?? "");
+                    weights.AppendChild(wc);
+                }
+                root.AppendChild(weights);
+
+                doc.Save(_weightDataPath);
+                MessageBox.Show("WeightDatas.xml saved successfully!", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error saving:\n" + ex.Message, "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnBrowseSettings_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog ofd = new OpenFileDialog { Filter = "XML Files|*.xml", Title = "Select Settings.xml" })
+                if (ofd.ShowDialog() == DialogResult.OK) { _settingsPath = ofd.FileName; LoadSettings(); }
+        }
+
+        private void btnBrowseWeights_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog ofd = new OpenFileDialog { Filter = "XML Files|*.xml", Title = "Select WeightDatas.xml" })
+                if (ofd.ShowDialog() == DialogResult.OK) { _weightDataPath = ofd.FileName; LoadWeightData(); }
+        }
+
+        private void btnStartCamera_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int cameraCount = 8;
+
+                MindVisionSDK.tSdkCameraDevInfo[] cameraList =
+                    new MindVisionSDK.tSdkCameraDevInfo[cameraCount];
+
+                MindVisionSDK.CameraSdkInit(1);
+
+                int status =
+                    MindVisionSDK.CameraEnumerateDevice(
+                        cameraList,
+                        ref cameraCount);
+
+                if (cameraCount == 0)
+                {
+                    MessageBox.Show("Camera Not Found");
+                    return;
+                }
+
+                status = MindVisionSDK.CameraInit(
+                    ref cameraList[0],
+                    -1,
+                    -1,
+                    ref _cameraHandle);
+
+                if (status != 0)
+                {
+                    MessageBox.Show("Camera Init Failed");
+                    return;
+                }
+                MindVisionSDK.CameraSetIspOutFormat(
+    _cameraHandle,
+    MindVisionSDK.CAMERA_MEDIA_TYPE_BGR8);
+
+                // Use Hardware Trigger Mode (2). The camera will wait for the hardware sensor.
+                MindVisionSDK.CameraSetTriggerMode(_cameraHandle, 2);
+
+                MindVisionSDK.CameraPlay(_cameraHandle);
+
+                _rgbBuffer = Marshal.AllocHGlobal(4096 * 4096 * 3); 
+
+                _cameraTimer.Start();
+
+                MessageBox.Show("Live Camera Started");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.ToString());
+            }
+        }
+
+        private void btnStopCamera_Click(object sender, EventArgs e)
+        {
+            _cameraTimer.Stop();
+
+            if (_cameraHandle != 0)
+            {
+                MindVisionSDK.CameraUnInit(_cameraHandle);
+                _cameraHandle = 0;
+            }
+
+            if (_rgbBuffer != IntPtr.Zero)
+            {
+                Marshal.FreeHGlobal(_rgbBuffer);
+                _rgbBuffer = IntPtr.Zero;
+            }
+
+            if (picCamera.Image != null)
+            {
+                picCamera.Image.Dispose();
+                picCamera.Image = null;
+            }
+
+            MessageBox.Show("Camera Stopped");
+        }
+
+        // ─────────────────────────────────────────────
+        //  HELPERS
+        // ─────────────────────────────────────────────
+
+        private string GetNode(XmlDocument doc, string tag)
+            => doc.SelectSingleNode("//" + tag)?.InnerText ?? "";
+
+        private XmlDocument LoadDoc(string path)
+        {
+            var d = new XmlDocument();
+            d.Load(path);
+            return d;
+        }
+
+        private void SetNode(XmlDocument doc, string xpath, string value)
+        {
+            string[] parts = xpath.Split('/');
+            XmlNode current = doc.DocumentElement;
+            foreach (string part in parts)
+            {
+                if (part == doc.DocumentElement.Name) continue;
+                XmlNode next = current.SelectSingleNode(part);
+                if (next == null) { next = doc.CreateElement(part); current.AppendChild(next); }
+                current = next;
+            }
+            current.InnerText = value;
+        }
+
+        private void AppendChild(XmlDocument doc, XmlElement parent, string name, string value)
+        {
+            XmlElement el = doc.CreateElement(name);
+            el.InnerText = value;
+            parent.AppendChild(el);
+        }
+
+        private void CameraTimer_Tick(object sender, EventArgs e)
+        {
+            IntPtr rawBuffer = IntPtr.Zero;
+
+            try
+            {
+                MindVisionSDK.tSdkFrameHead frameHead;
+
+                int status = MindVisionSDK.CameraGetImageBuffer(
+    _cameraHandle,
+    out frameHead,
+    out rawBuffer,
+    10); // Use 10ms timeout so UI doesn't freeze while waiting for hardware trigger
+
+                if (status != 0)
+                    return;
+                                                                        
+                // RAW -> RGB
+                MindVisionSDK.CameraImageProcess(
+                    _cameraHandle,
+                    rawBuffer,
+                    _rgbBuffer,
+                    ref frameHead);
+
+                Bitmap bmp = new Bitmap(
+                    frameHead.iWidth,
+                    frameHead.iHeight,
+                    PixelFormat.Format24bppRgb);
+
+                BitmapData bmpData = bmp.LockBits(
+                    new Rectangle(0, 0, bmp.Width, bmp.Height),
+                    ImageLockMode.WriteOnly,
+                    PixelFormat.Format24bppRgb);
+
+                int bytes = Math.Abs(bmpData.Stride) * bmp.Height;
+
+                // DIRECT COPY
+                unsafe
+                {
+                    Buffer.MemoryCopy(
+                        (void*)_rgbBuffer,
+                        (void*)bmpData.Scan0,
+                        bytes,
+                        bytes);
+                }
+
+                bmp.UnlockBits(bmpData);
+
+                // We NO LONGER show the raw sensor image on the screen here.
+                // The image will be sent to the API, and we will only show the API's returned image.
+                // In Hardware Trigger mode, we only get a frame here when the sensor actually triggers.
+                // So we unconditionally save the frame when we receive it.
+                // Store images in date-wise folders under D:\ConfigEditor
+                string dateFolder = DateTime.Now.ToString("yyyy-MM-dd");
+                string folderPath = Path.Combine(@"D:\ConfigEditor", "CapturedImages", dateFolder);
+                
+                if (!Directory.Exists(folderPath))
+                {
+                    Directory.CreateDirectory(folderPath);
+                }
+                
+                // Save the image
+                string fileName = Path.Combine(folderPath, $"Trigger_{DateTime.Now:HHmmss_fff}.jpg");
+                bmp.Save(fileName, ImageFormat.Jpeg);
+
+                // Convert to Base64 and send to API in the background
+                // Get the class_name from the combo box on the UI thread
+                string className = "Unknown";
+                if (cmbCameraProduct.SelectedItem != null)
+                {
+                    className = cmbCameraProduct.SelectedItem.ToString();
+                }
+
+                Bitmap apiBmp = new Bitmap(bmp);
+                _ = SendImageToApiAsync(apiBmp, className);
+
+                // We must dispose the original bmp since we assigned a copy to the PictureBox
+                bmp.Dispose();
+            }
+            catch (Exception ex)
+            {
+                // We should only show message box if it's not a timeout issue, but since the timer ticks fast,
+                // we probably shouldn't show a messagebox here for every error, but let's leave it as is.
+                // Actually, let's write to console instead of popping a thousand message boxes.
+                Console.WriteLine(ex.Message);
+            }
+            finally
+            {
+                if (rawBuffer != IntPtr.Zero)
+                {
+                    MindVisionSDK.CameraReleaseImageBuffer(
+                        _cameraHandle,
+                        rawBuffer);
+                }
+            }
+        }
+
+        private static readonly HttpClient client = new HttpClient();
+
+        private async Task SendImageToApiAsync(Bitmap capturedImage, string className)
+        {
+            try
+            {
+                // 1. Get Base64 string format of the image
+                string base64Image = GetBase64FromBitmap(capturedImage);
+                // The API requires the data URI prefix
+                string fullBase64Image = "data:image/jpeg;base64," + base64Image;
+
+                // 2. Prepare the API payload (format as needed by your API)
+                var payload = new
+                {
+                    class_name = className,
+                    image = fullBase64Image
+                };
+                
+                string jsonPayload = JsonSerializer.Serialize(payload);
+                var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                // 3. Send the image to the API
+                string apiUrl = "http://localhost:5000/api/scan"; 
+                HttpResponseMessage response = await client.PostAsync(apiUrl, content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    string jsonResponse = await response.Content.ReadAsStringAsync();
+
+                    // 4. Extract the returned image from the API
+                    // Assuming API returns JSON like: { "image": "base64_string_here" } or { "returned_image": "..." }
+                    using (JsonDocument doc = JsonDocument.Parse(jsonResponse))
+                    {
+                        string returnedBase64 = null;
+                        if (doc.RootElement.TryGetProperty("cropped_image", out JsonElement croppedElement))
+                        {
+                            returnedBase64 = croppedElement.GetString();
+                        }
+                        else if (doc.RootElement.TryGetProperty("image", out JsonElement imageElement))
+                        {
+                            returnedBase64 = imageElement.GetString();
+                        }
+                        else if (doc.RootElement.TryGetProperty("returned_image", out JsonElement returnedImageElement))
+                        {
+                            returnedBase64 = returnedImageElement.GetString();
+                        }
+
+                        if (!string.IsNullOrEmpty(returnedBase64))
+                        {
+                            // Remove prefix if the API returns it
+                            if (returnedBase64.StartsWith("data:image"))
+                            {
+                                int commaIndex = returnedBase64.IndexOf(',');
+                                if (commaIndex >= 0)
+                                {
+                                    returnedBase64 = returnedBase64.Substring(commaIndex + 1);
+                                }
+                            }
+
+                            // 5. Convert the returned Base64 string back to an image
+                            Bitmap processedImage = GetBitmapFromBase64(returnedBase64);
+
+                            // 6. Show the returned image in the PictureBox
+                            this.Invoke((MethodInvoker)delegate
+                            {
+                                if (picCamera.Image != null) picCamera.Image.Dispose();
+                                picCamera.Image = processedImage;
+                            });
+                        }
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("API Error: " + response.StatusCode);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error sending to API: " + ex.Message);
+            }
+            finally
+            {
+                capturedImage.Dispose();
+            }
+        }
+
+        private string GetBase64FromBitmap(Bitmap bmp)
+        {
+            using (MemoryStream ms = new MemoryStream())
+            {
+                bmp.Save(ms, ImageFormat.Jpeg);
+                byte[] imageBytes = ms.ToArray();
+                return Convert.ToBase64String(imageBytes); // This is how you find the base 64 format!
+            }
+        }
+
+        private Bitmap GetBitmapFromBase64(string base64String)
+        {
+            byte[] imageBytes = Convert.FromBase64String(base64String);
+            using (MemoryStream ms = new MemoryStream(imageBytes))
+            {
+                return new Bitmap(ms);
+            }
+        }
+    }
+}

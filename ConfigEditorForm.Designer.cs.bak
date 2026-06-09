@@ -1,0 +1,635 @@
+using System.Windows.Forms;
+
+namespace ConfigEditor
+{
+    partial class ConfigEditorForm
+    {
+        private System.ComponentModel.IContainer components = null;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null)) components.Dispose();
+            base.Dispose(disposing);
+        }
+
+        private void InitializeComponent()
+        {
+
+            this.tabControl1           = new System.Windows.Forms.TabControl();
+            this.tabHardware           = new System.Windows.Forms.TabPage();
+            this.tabProduct            = new System.Windows.Forms.TabPage();
+            this.tabCamera = new System.Windows.Forms.TabPage();
+
+            // ── Hardware tab panels ──
+            this.grpCompany            = new System.Windows.Forms.GroupBox();
+            this.grpNetwork            = new System.Windows.Forms.GroupBox();
+            this.grpMachine            = new System.Windows.Forms.GroupBox();
+            this.grpModBus             = new System.Windows.Forms.GroupBox();
+            this.grpShifts             = new System.Windows.Forms.GroupBox();
+            this.grpS3                 = new System.Windows.Forms.GroupBox();
+            this.btnSaveHardware       = new System.Windows.Forms.Button();
+            this.btnBrowseSettings     = new System.Windows.Forms.Button();
+            this.lblSettingsPath       = new System.Windows.Forms.Label();
+
+            // ── Product tab panels ──
+            this.grpDefault            = new System.Windows.Forms.GroupBox();
+            this.grpWeightList         = new System.Windows.Forms.GroupBox();
+            this.btnSaveProduct        = new System.Windows.Forms.Button();
+            this.btnBrowseWeights      = new System.Windows.Forms.Button();
+            this.lblWeightsPath        = new System.Windows.Forms.Label();
+
+            // ── Company fields ──
+            this.lblCompanyName        = new System.Windows.Forms.Label();
+            this.txtCompanyName        = new System.Windows.Forms.TextBox();
+            this.lblCompanyId          = new System.Windows.Forms.Label();
+            this.txtCompanyId          = new System.Windows.Forms.TextBox();
+            this.lblState              = new System.Windows.Forms.Label();
+            this.txtState              = new System.Windows.Forms.TextBox();
+            this.lblDistrict           = new System.Windows.Forms.Label();
+            this.txtDistrict           = new System.Windows.Forms.TextBox();
+            this.lblAddress            = new System.Windows.Forms.Label();
+            this.txtAddress            = new System.Windows.Forms.TextBox();
+            this.lblLat                = new System.Windows.Forms.Label();
+            this.txtLat                = new System.Windows.Forms.TextBox();
+            this.lblLon                = new System.Windows.Forms.Label();
+            this.txtLon                = new System.Windows.Forms.TextBox();
+
+            // ── Network fields ──
+            this.lblTcpIpAddress       = new System.Windows.Forms.Label();
+            this.txtTcpIpAddress       = new System.Windows.Forms.TextBox();
+            this.lblTcpIpPort          = new System.Windows.Forms.Label();
+            this.txtTcpIpPort          = new System.Windows.Forms.TextBox();
+            this.chkUseTcp             = new System.Windows.Forms.CheckBox();
+            this.chkIsResetNegated     = new System.Windows.Forms.CheckBox();
+            this.lblCrateResetHour     = new System.Windows.Forms.Label();
+            this.txtCrateResetHour     = new System.Windows.Forms.TextBox();
+            this.lblCrateResetMinute   = new System.Windows.Forms.Label();
+            this.txtCrateResetMinute   = new System.Windows.Forms.TextBox();
+
+            // ── Machine / Serial fields ──
+            this.lblComPort            = new System.Windows.Forms.Label();
+            this.txtComPort            = new System.Windows.Forms.TextBox();
+            this.lblBaudRate           = new System.Windows.Forms.Label();
+            this.txtBaudRate           = new System.Windows.Forms.TextBox();
+            this.lblParity             = new System.Windows.Forms.Label();
+            this.cmbParity             = new System.Windows.Forms.ComboBox();
+            this.lblDataBits           = new System.Windows.Forms.Label();
+            this.txtDataBits           = new System.Windows.Forms.TextBox();
+            this.lblStopBits           = new System.Windows.Forms.Label();
+            this.cmbStopBits           = new System.Windows.Forms.ComboBox();
+            this.lblTriggerDelay       = new System.Windows.Forms.Label();
+            this.txtTriggerDelay       = new System.Windows.Forms.TextBox();
+            this.lblOnTime             = new System.Windows.Forms.Label();
+            this.txtOnTime             = new System.Windows.Forms.TextBox();
+            this.lblProcessTimeBuffer  = new System.Windows.Forms.Label();
+            this.txtProcessTimeBuffer  = new System.Windows.Forms.TextBox();
+            this.lblPreWaitTime        = new System.Windows.Forms.Label();
+            this.txtPreWaitTime        = new System.Windows.Forms.TextBox();
+            this.lblPostWaitTime       = new System.Windows.Forms.Label();
+            this.txtPostWaitTime       = new System.Windows.Forms.TextBox();
+            this.lblIPAddress          = new System.Windows.Forms.Label();
+            this.txtIPAddress          = new System.Windows.Forms.TextBox();
+            this.lblHost               = new System.Windows.Forms.Label();
+            this.txtHost               = new System.Windows.Forms.TextBox();
+            this.lblPort               = new System.Windows.Forms.Label();
+            this.txtPort               = new System.Windows.Forms.TextBox();
+            this.chkUseSerialPort      = new System.Windows.Forms.CheckBox();
+            this.chkUseReject          = new System.Windows.Forms.CheckBox();
+            this.chkUseModBus          = new System.Windows.Forms.CheckBox();
+
+            // ── ModBus fields ──
+            this.lblModBusIP           = new System.Windows.Forms.Label();
+            this.txtModBusIP           = new System.Windows.Forms.TextBox();
+            this.lblModBusPort         = new System.Windows.Forms.Label();
+            this.txtModBusPort         = new System.Windows.Forms.TextBox();
+            this.lblModBusDeviceId     = new System.Windows.Forms.Label();
+            this.txtModBusDeviceId     = new System.Windows.Forms.TextBox();
+            this.lblModBusDelay        = new System.Windows.Forms.Label();
+            this.txtModBusDelay        = new System.Windows.Forms.TextBox();
+            this.lblModBusTimeout      = new System.Windows.Forms.Label();
+            this.txtModBusTimeout      = new System.Windows.Forms.TextBox();
+            this.chkModBusTCP          = new System.Windows.Forms.CheckBox();
+            this.chkModBusRejection    = new System.Windows.Forms.CheckBox();
+
+            // ── Shifts grid ──
+            this.dgvShifts             = new System.Windows.Forms.DataGridView();
+            this.colShiftName          = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colShiftStart         = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colShiftEnd           = new System.Windows.Forms.DataGridViewTextBoxColumn();
+
+            // ── S3 fields ──
+            this.lblBucketName         = new System.Windows.Forms.Label();
+            this.txtBucketName         = new System.Windows.Forms.TextBox();
+            this.lblAWSRegion          = new System.Windows.Forms.Label();
+            this.txtAWSRegion          = new System.Windows.Forms.TextBox();
+            this.lblAccessKey          = new System.Windows.Forms.Label();
+            this.txtAccessKey          = new System.Windows.Forms.TextBox();
+            this.lblAccessSecret       = new System.Windows.Forms.Label();
+            this.txtAccessSecret       = new System.Windows.Forms.TextBox();
+            this.chkUseS3              = new System.Windows.Forms.CheckBox();
+
+            // ── Product fields ──
+            this.lblDefaultProduct     = new System.Windows.Forms.Label();
+            this.txtDefaultProduct     = new System.Windows.Forms.TextBox();
+            this.lblDefaultMin         = new System.Windows.Forms.Label();
+            this.txtDefaultMin         = new System.Windows.Forms.TextBox();
+            this.lblDefaultMax         = new System.Windows.Forms.Label();
+            this.txtDefaultMax         = new System.Windows.Forms.TextBox();
+
+            // ── Weight DataGridView ──
+            this.dgvWeights            = new System.Windows.Forms.DataGridView();
+            this.colProduct            = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMinWeight          = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMaxWeight          = new System.Windows.Forms.DataGridViewTextBoxColumn();
+
+            // ════════════════════════════════════════════
+            //  Scrollable panel inside Hardware tab
+            // ════════════════════════════════════════════
+            System.Windows.Forms.Panel pnlHardwareScroll = new System.Windows.Forms.Panel();
+            pnlHardwareScroll.Dock = System.Windows.Forms.DockStyle.Fill;
+            pnlHardwareScroll.AutoScroll = true;
+
+            // ════════════════════════════════════════════
+            //  FORM
+            // ════════════════════════════════════════════
+            this.SuspendLayout();
+            this.Text            = "Tracksure Admin — Configuration";
+            this.Size            = new System.Drawing.Size(920, 720);
+            this.MinimumSize     = new System.Drawing.Size(860, 600);
+            this.StartPosition   = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.Font            = new System.Drawing.Font("Segoe UI", 9F);
+
+            // ── TabControl ──────────────────────────────
+            this.tabControl1.Dock     = System.Windows.Forms.DockStyle.Fill;
+            this.tabControl1.Font     = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular);
+            this.tabControl1.TabPages.Add(this.tabHardware);
+            this.tabControl1.TabPages.Add(this.tabProduct);
+            this.tabControl1.TabPages.Add(this.tabCamera);
+            this.Controls.Add(this.tabControl1);
+
+            // ── Tab pages ───────────────────────────────
+            this.tabHardware.Text    = "  🔧  HardwareConfig  ";
+            this.tabHardware.Padding = new System.Windows.Forms.Padding(4);
+            this.tabHardware.Controls.Add(pnlHardwareScroll);
+
+            this.tabProduct.Text     = "  📦  ProductConfig  ";
+            this.tabProduct.Padding  = new System.Windows.Forms.Padding(4);
+
+            // ════════════════════════════════════════════
+            //  HARDWARE TAB — helper
+            // ════════════════════════════════════════════
+            int hw_y = 8;
+
+            // ── File path bar ────────────────────────────
+            this.lblSettingsPath.AutoSize  = true;
+            this.lblSettingsPath.Location  = new System.Drawing.Point(10, hw_y + 6);
+            this.lblSettingsPath.Text      = "Settings.xml:";
+            this.btnBrowseSettings.Location = new System.Drawing.Point(640, hw_y);
+            this.btnBrowseSettings.Size    = new System.Drawing.Size(130, 26);
+            this.btnBrowseSettings.Text    = "Browse…";
+            this.btnBrowseSettings.Click  += btnBrowseSettings_Click;
+            pnlHardwareScroll.Controls.Add(this.lblSettingsPath);
+            pnlHardwareScroll.Controls.Add(this.btnBrowseSettings);
+            hw_y += 36;
+
+            // ── grpCompany ──────────────────────────────
+            this.grpCompany.Text     = "Company Settings";
+            this.grpCompany.Location = new System.Drawing.Point(8, hw_y);
+            this.grpCompany.Size     = new System.Drawing.Size(870, 130);
+            AddLabel(this.grpCompany, this.lblCompanyName,  "Company Name",  6,  22);
+            AddText (this.grpCompany, this.txtCompanyName,               140, 20, 200);
+            AddLabel(this.grpCompany, this.lblCompanyId,    "Company ID",   360, 22);
+            AddText (this.grpCompany, this.txtCompanyId,                 460, 20,  80);
+            AddLabel(this.grpCompany, this.lblState,        "State",         6,  54);
+            AddText (this.grpCompany, this.txtState,                     140, 52, 160);
+            AddLabel(this.grpCompany, this.lblDistrict,     "District",     320, 54);
+            AddText (this.grpCompany, this.txtDistrict,                  420, 52, 160);
+            AddLabel(this.grpCompany, this.lblLat,          "Latitude",     600, 54);
+            AddText (this.grpCompany, this.txtLat,                       680, 52, 100);
+            AddLabel(this.grpCompany, this.lblAddress,      "Address",        6, 86);
+            AddText (this.grpCompany, this.txtAddress,                   140, 84, 400);
+            AddLabel(this.grpCompany, this.lblLon,          "Longitude",    600, 86);
+            AddText (this.grpCompany, this.txtLon,                       680, 84, 100);
+            pnlHardwareScroll.Controls.Add(this.grpCompany);
+            hw_y += 140;
+
+            // ── grpNetwork ──────────────────────────────
+            this.grpNetwork.Text     = "Network / TCP";
+            this.grpNetwork.Location = new System.Drawing.Point(8, hw_y);
+            this.grpNetwork.Size     = new System.Drawing.Size(870, 100);
+            AddLabel(this.grpNetwork, this.lblTcpIpAddress, "TCP/IP Address", 6, 22);
+            AddText (this.grpNetwork, this.txtTcpIpAddress,                 150, 20, 160);
+            AddLabel(this.grpNetwork, this.lblTcpIpPort,    "Port",         330, 22);
+            AddText (this.grpNetwork, this.txtTcpIpPort,                    380, 20,  80);
+            AddLabel(this.grpNetwork, this.lblCrateResetHour,  "Reset Hour",480, 22);
+            AddText (this.grpNetwork, this.txtCrateResetHour,               590, 20,  50);
+            AddLabel(this.grpNetwork, this.lblCrateResetMinute,"Reset Min",  660, 22);
+            AddText (this.grpNetwork, this.txtCrateResetMinute,             750, 20,  50);
+            this.chkUseTcp.Text     = "Use TCP";
+            this.chkUseTcp.Location = new System.Drawing.Point(6, 58);
+            this.chkUseTcp.AutoSize = true;
+            this.chkIsResetNegated.Text     = "Is Reset Negated";
+            this.chkIsResetNegated.Location = new System.Drawing.Point(130, 58);
+            this.chkIsResetNegated.AutoSize = true;
+            this.grpNetwork.Controls.Add(this.chkUseTcp);
+            this.grpNetwork.Controls.Add(this.chkIsResetNegated);
+            pnlHardwareScroll.Controls.Add(this.grpNetwork);
+            hw_y += 110;
+
+            // ── grpMachine ──────────────────────────────
+            this.grpMachine.Text     = "Machine — Line 1 (WeightReaderConfig)";
+            this.grpMachine.Location = new System.Drawing.Point(8, hw_y);
+            this.grpMachine.Size     = new System.Drawing.Size(870, 180);
+            AddLabel(this.grpMachine, this.lblComPort,           "COM Port",         6,  22); AddText(this.grpMachine, this.txtComPort,          110, 20,  80);
+            AddLabel(this.grpMachine, this.lblBaudRate,          "Baud Rate",       210,  22); AddText(this.grpMachine, this.txtBaudRate,         310, 20,  80);
+            AddLabel(this.grpMachine, this.lblParity,            "Parity",          410,  22);
+            this.cmbParity.Location = new System.Drawing.Point(480, 20); this.cmbParity.Size = new System.Drawing.Size(90, 24);
+            this.cmbParity.Items.AddRange(new object[]{"None","Even","Odd","Mark","Space"}); this.cmbParity.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.grpMachine.Controls.Add(this.cmbParity);
+            AddLabel(this.grpMachine, this.lblDataBits,          "Data Bits",       600,  22); AddText(this.grpMachine, this.txtDataBits,         690, 20, 60);
+            AddLabel(this.grpMachine, this.lblStopBits,          "Stop Bits",         6,  54);
+            this.cmbStopBits.Location = new System.Drawing.Point(110, 52); this.cmbStopBits.Size = new System.Drawing.Size(80, 24);
+            this.cmbStopBits.Items.AddRange(new object[]{"None","One","Two","OnePointFive"}); this.cmbStopBits.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.grpMachine.Controls.Add(this.cmbStopBits);
+            AddLabel(this.grpMachine, this.lblTriggerDelay,      "Trigger Delay ms",210,  54); AddText(this.grpMachine, this.txtTriggerDelay,     370, 52, 80);
+            AddLabel(this.grpMachine, this.lblOnTime,            "On Time ms",      470,  54); AddText(this.grpMachine, this.txtOnTime,            580, 52, 80);
+            AddLabel(this.grpMachine, this.lblProcessTimeBuffer, "Process Buf ms",  680,  54); AddText(this.grpMachine, this.txtProcessTimeBuffer, 790, 52, 70);
+            AddLabel(this.grpMachine, this.lblPreWaitTime,       "Pre Wait ms",       6,  86); AddText(this.grpMachine, this.txtPreWaitTime,       110, 84, 80);
+            AddLabel(this.grpMachine, this.lblPostWaitTime,      "Post Wait ms",    210,  86); AddText(this.grpMachine, this.txtPostWaitTime,      330, 84, 80);
+            AddLabel(this.grpMachine, this.lblIPAddress,         "IP Address",      430,  86); AddText(this.grpMachine, this.txtIPAddress,         530, 84,130);
+            AddLabel(this.grpMachine, this.lblHost,              "Host",            680,  86); AddText(this.grpMachine, this.txtHost,              730, 84,130);
+            AddLabel(this.grpMachine, this.lblPort,              "Port",              6, 118); AddText(this.grpMachine, this.txtPort,              110,116, 80);
+            this.chkUseSerialPort.Text = "Use Serial Port"; this.chkUseSerialPort.Location = new System.Drawing.Point(6, 148); this.chkUseSerialPort.AutoSize = true;
+            this.chkUseReject.Text     = "Use Reject";      this.chkUseReject.Location     = new System.Drawing.Point(140,148); this.chkUseReject.AutoSize     = true;
+            this.chkUseModBus.Text     = "Use ModBus";      this.chkUseModBus.Location     = new System.Drawing.Point(260,148); this.chkUseModBus.AutoSize     = true;
+            this.grpMachine.Controls.Add(this.chkUseSerialPort);
+            this.grpMachine.Controls.Add(this.chkUseReject);
+            this.grpMachine.Controls.Add(this.chkUseModBus);
+            pnlHardwareScroll.Controls.Add(this.grpMachine);
+            hw_y += 190;
+
+            // ── grpModBus ────────────────────────────────
+            this.grpModBus.Text     = "ModBus Settings";
+            this.grpModBus.Location = new System.Drawing.Point(8, hw_y);
+            this.grpModBus.Size     = new System.Drawing.Size(870, 90);
+            AddLabel(this.grpModBus, this.lblModBusIP,       "ModBus IP",      6,  22); AddText(this.grpModBus, this.txtModBusIP,       120, 20, 140);
+            AddLabel(this.grpModBus, this.lblModBusPort,     "Port",          280,  22); AddText(this.grpModBus, this.txtModBusPort,     330, 20,  70);
+            AddLabel(this.grpModBus, this.lblModBusDeviceId, "Device ID",     420,  22); AddText(this.grpModBus, this.txtModBusDeviceId, 490, 20,  60);
+            AddLabel(this.grpModBus, this.lblModBusDelay,    "Delay ms",      570,  22); AddText(this.grpModBus, this.txtModBusDelay,    650, 20,  80);
+            AddLabel(this.grpModBus, this.lblModBusTimeout,  "Timeout ms",    750,  22); AddText(this.grpModBus, this.txtModBusTimeout,  830, 20,  30);
+            this.chkModBusTCP.Text      = "ModBus TCP";      this.chkModBusTCP.Location      = new System.Drawing.Point(6, 60); this.chkModBusTCP.AutoSize      = true;
+            this.chkModBusRejection.Text= "ModBus Rejection";this.chkModBusRejection.Location= new System.Drawing.Point(140,60); this.chkModBusRejection.AutoSize= true;
+            this.grpModBus.Controls.Add(this.chkModBusTCP);
+            this.grpModBus.Controls.Add(this.chkModBusRejection);
+            pnlHardwareScroll.Controls.Add(this.grpModBus);
+            hw_y += 100;
+
+            // =====================================================
+            this.grpCameraInfo = new System.Windows.Forms.GroupBox();
+            this.grpCameraInfo.Text = "Camera Information";
+            this.grpCameraInfo.Location = new System.Drawing.Point(8, hw_y);
+            this.grpCameraInfo.Size = new System.Drawing.Size(870, 120);
+
+            this.lblCameraName = new System.Windows.Forms.Label();
+            this.lblCameraName.Text = "Camera Name";
+            this.lblCameraName.Location = new System.Drawing.Point(10, 30);
+
+            this.txtCameraName = new System.Windows.Forms.TextBox();
+            this.txtCameraName.Location = new System.Drawing.Point(140, 28);
+            this.txtCameraName.Size = new System.Drawing.Size(180, 22);
+
+            this.lblCameraSerial = new System.Windows.Forms.Label();
+            this.lblCameraSerial.Text = "Serial Number";
+            this.lblCameraSerial.Location = new System.Drawing.Point(350, 30);
+
+            this.txtCameraSerial = new System.Windows.Forms.TextBox();
+            this.txtCameraSerial.Location = new System.Drawing.Point(470, 28);
+            this.txtCameraSerial.Size = new System.Drawing.Size(180, 22);
+
+            this.lblCameraIP = new System.Windows.Forms.Label();
+            this.lblCameraIP.Text = "Camera IP";
+            this.lblCameraIP.Location = new System.Drawing.Point(10, 70);
+
+            this.txtCameraIP = new System.Windows.Forms.TextBox();
+            this.txtCameraIP.Location = new System.Drawing.Point(140, 68);
+            this.txtCameraIP.Size = new System.Drawing.Size(180, 22);
+
+            this.lblCameraExposure = new System.Windows.Forms.Label();
+            this.lblCameraExposure.Text = "Exposure";
+            this.lblCameraExposure.Location = new System.Drawing.Point(350, 70);
+
+            this.txtCameraExposure = new System.Windows.Forms.TextBox();
+            this.txtCameraExposure.Location = new System.Drawing.Point(470, 68);
+            this.txtCameraExposure.Size = new System.Drawing.Size(80, 22);
+
+            this.lblCameraGain = new System.Windows.Forms.Label();
+            this.lblCameraGain.Text = "Gain";
+            this.lblCameraGain.Location = new System.Drawing.Point(580, 70);
+
+            this.txtCameraGain = new System.Windows.Forms.TextBox();
+            this.txtCameraGain.Location = new System.Drawing.Point(640, 68);
+            this.txtCameraGain.Size = new System.Drawing.Size(80, 22);
+
+            this.grpCameraInfo.Controls.Add(this.lblCameraName);
+            this.grpCameraInfo.Controls.Add(this.txtCameraName);
+            this.grpCameraInfo.Controls.Add(this.lblCameraSerial);
+            this.grpCameraInfo.Controls.Add(this.txtCameraSerial);
+            this.grpCameraInfo.Controls.Add(this.lblCameraIP);
+            this.grpCameraInfo.Controls.Add(this.txtCameraIP);
+            this.grpCameraInfo.Controls.Add(this.lblCameraExposure);
+            this.grpCameraInfo.Controls.Add(this.txtCameraExposure);
+            this.grpCameraInfo.Controls.Add(this.lblCameraGain);
+            this.grpCameraInfo.Controls.Add(this.txtCameraGain);
+
+            pnlHardwareScroll.Controls.Add(this.grpCameraInfo);
+
+            hw_y += 130;
+
+            // ── grpShifts ────────────────────────────────
+            this.grpShifts.Text     = "Shifts";
+            this.grpShifts.Location = new System.Drawing.Point(8, hw_y);
+            this.grpShifts.Size     = new System.Drawing.Size(430, 145);
+            this.dgvShifts.Location = new System.Drawing.Point(8, 20);
+            this.dgvShifts.Size     = new System.Drawing.Size(410, 110);
+            this.dgvShifts.AllowUserToAddRows    = false;
+            this.dgvShifts.ColumnHeadersHeight   = 26;
+            this.dgvShifts.RowTemplate.Height    = 26;
+            this.dgvShifts.BackgroundColor       = System.Drawing.SystemColors.Window;
+            this.colShiftName.HeaderText  = "Shift Name"; this.colShiftName.Width  = 120; this.colShiftName.Name = "colShiftName";
+            this.colShiftStart.HeaderText = "Start";      this.colShiftStart.Width = 120; this.colShiftStart.Name= "colShiftStart";
+            this.colShiftEnd.HeaderText   = "End";        this.colShiftEnd.Width   = 120; this.colShiftEnd.Name  = "colShiftEnd";
+            this.dgvShifts.Columns.Add(this.colShiftName);
+            this.dgvShifts.Columns.Add(this.colShiftStart);
+            this.dgvShifts.Columns.Add(this.colShiftEnd);
+            this.grpShifts.Controls.Add(this.dgvShifts);
+            pnlHardwareScroll.Controls.Add(this.grpShifts);
+
+            // ── grpS3 ────────────────────────────────────
+            this.grpS3.Text     = "S3 / Cloud Storage";
+            this.grpS3.Location = new System.Drawing.Point(448, hw_y);
+            this.grpS3.Size     = new System.Drawing.Size(430, 145);
+            AddLabel(this.grpS3, this.lblBucketName,   "Bucket Name",   6,  22); AddText(this.grpS3, this.txtBucketName,   120, 20, 160);
+            AddLabel(this.grpS3, this.lblAWSRegion,    "AWS Region",    6,  54); AddText(this.grpS3, this.txtAWSRegion,    120, 52, 120);
+            AddLabel(this.grpS3, this.lblAccessKey,    "Access Key",  310,  22); AddText(this.grpS3, this.txtAccessKey,   405, 20, 120);
+            this.chkUseS3.Text = "Use S3"; this.chkUseS3.Location = new System.Drawing.Point(6, 86); this.chkUseS3.AutoSize = true;
+            AddLabel(this.grpS3, this.lblAccessSecret, "Secret Key",    6, 116);
+            this.txtAccessSecret.Location      = new System.Drawing.Point(120, 114);
+            this.txtAccessSecret.Size          = new System.Drawing.Size(290, 22);
+            this.txtAccessSecret.PasswordChar  = '●';
+            this.grpS3.Controls.Add(this.txtAccessSecret);
+            this.grpS3.Controls.Add(this.chkUseS3);
+            pnlHardwareScroll.Controls.Add(this.grpS3);
+            hw_y += 155;
+
+            // ── Save Hardware button ──────────────────────
+            this.btnSaveHardware.Location  = new System.Drawing.Point(740, hw_y);
+            this.btnSaveHardware.Size      = new System.Drawing.Size(130, 30);
+            this.btnSaveHardware.Text      = "💾  Save Settings.xml";
+            this.btnSaveHardware.BackColor = System.Drawing.Color.FromArgb(83, 74, 183);
+            this.btnSaveHardware.ForeColor = System.Drawing.Color.White;
+            this.btnSaveHardware.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSaveHardware.Click    += btnSaveHardware_Click;
+            pnlHardwareScroll.Controls.Add(this.btnSaveHardware);
+
+            // ════════════════════════════════════════════
+            //  PRODUCT TAB
+            // ════════════════════════════════════════════
+            int pr_y = 8;
+
+            this.lblWeightsPath.AutoSize  = true;
+            this.lblWeightsPath.Location  = new System.Drawing.Point(10, pr_y + 6);
+            this.lblWeightsPath.Text      = "WeightDatas.xml:";
+            this.btnBrowseWeights.Location = new System.Drawing.Point(640, pr_y);
+            this.btnBrowseWeights.Size    = new System.Drawing.Size(130, 26);
+            this.btnBrowseWeights.Text    = "Browse…";
+            this.btnBrowseWeights.Click  += btnBrowseWeights_Click;
+            this.tabProduct.Controls.Add(this.lblWeightsPath);
+            this.tabProduct.Controls.Add(this.btnBrowseWeights);
+            pr_y += 36;
+
+            // ── grpDefault ──────────────────────────────
+            this.grpDefault.Text     = "Default Weight Range";
+            this.grpDefault.Location = new System.Drawing.Point(8, pr_y);
+            this.grpDefault.Size     = new System.Drawing.Size(870, 70);
+            AddLabel(this.grpDefault, this.lblDefaultProduct, "Product",       6, 28); AddText(this.grpDefault, this.txtDefaultProduct, 100, 26, 200);
+            AddLabel(this.grpDefault, this.lblDefaultMin,     "Min Weight (g)",320, 28); AddText(this.grpDefault, this.txtDefaultMin,    460, 26, 100);
+            AddLabel(this.grpDefault, this.lblDefaultMax,     "Max Weight (g)",580, 28); AddText(this.grpDefault, this.txtDefaultMax,    720, 26, 100);
+            this.tabProduct.Controls.Add(this.grpDefault);
+            pr_y += 80;
+
+            // ── grpWeightList ────────────────────────────
+            this.grpWeightList.Text     = "Product Weight Configs";
+            this.grpWeightList.Location = new System.Drawing.Point(8, pr_y);
+            this.grpWeightList.Size     = new System.Drawing.Size(870, 480);
+            this.dgvWeights.Location    = new System.Drawing.Point(8, 22);
+            this.dgvWeights.Size        = new System.Drawing.Size(848, 440);
+            this.dgvWeights.Dock        = System.Windows.Forms.DockStyle.Fill;
+            this.dgvWeights.AllowUserToAddRows   = true;
+            this.dgvWeights.ColumnHeadersHeight  = 28;
+            this.dgvWeights.RowTemplate.Height   = 26;
+            this.dgvWeights.BackgroundColor      = System.Drawing.SystemColors.Window;
+            this.dgvWeights.EditMode             = System.Windows.Forms.DataGridViewEditMode.EditOnEnter;
+            this.colProduct.HeaderText   = "Product Name";   this.colProduct.Width   = 300; this.colProduct.Name   = "colProduct";
+            this.colMinWeight.HeaderText = "Min Weight (g)"; this.colMinWeight.Width  = 200; this.colMinWeight.Name = "colMinWeight";
+            this.colMaxWeight.HeaderText = "Max Weight (g)"; this.colMaxWeight.Width  = 200; this.colMaxWeight.Name = "colMaxWeight";
+            this.dgvWeights.Columns.Add(this.colProduct);
+            this.dgvWeights.Columns.Add(this.colMinWeight);
+            this.dgvWeights.Columns.Add(this.colMaxWeight);
+            this.grpWeightList.Controls.Add(this.dgvWeights);
+            this.tabProduct.Controls.Add(this.grpWeightList);
+            pr_y += 490;
+
+            // ── Save Product button ──────────────────────
+            this.btnSaveProduct.Location  = new System.Drawing.Point(740, pr_y);
+            this.btnSaveProduct.Size      = new System.Drawing.Size(138, 30);
+            this.btnSaveProduct.Text      = "💾  Save WeightDatas.xml";
+            this.btnSaveProduct.BackColor = System.Drawing.Color.FromArgb(15, 110, 86);
+            this.btnSaveProduct.ForeColor = System.Drawing.Color.White;
+            this.btnSaveProduct.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSaveProduct.Click    += btnSaveProduct_Click;
+            this.tabProduct.Controls.Add(this.btnSaveProduct);
+
+            // =====================================================
+            // CAMERA TAB
+            // =====================================================
+
+            this.tabCamera.Text = "  📷  Camera Config  ";
+            this.tabCamera.Padding = new System.Windows.Forms.Padding(4);
+
+            this.grpCamera = new System.Windows.Forms.GroupBox();
+            this.grpCamera.Text = "MindVision Camera";
+            this.grpCamera.Location = new System.Drawing.Point(8, 8);
+            this.grpCamera.Size = new System.Drawing.Size(870, 600);
+
+            this.lblCameraProduct = new System.Windows.Forms.Label();
+            this.lblCameraProduct.Text = "Select Product";
+            this.lblCameraProduct.Location = new System.Drawing.Point(20, 30);
+            this.lblCameraProduct.AutoSize = true;
+
+            this.cmbCameraProduct = new System.Windows.Forms.ComboBox();
+            this.cmbCameraProduct.Location = new System.Drawing.Point(20, 55);
+            this.cmbCameraProduct.Size = new System.Drawing.Size(220, 28);
+            this.cmbCameraProduct.DropDownStyle = ComboBoxStyle.DropDownList;
+
+            this.picCamera = new System.Windows.Forms.PictureBox();
+            this.picCamera.Location = new System.Drawing.Point(280, 30);
+            this.picCamera.Size = new System.Drawing.Size(550, 420);
+            this.picCamera.BorderStyle = BorderStyle.FixedSingle;
+            this.picCamera.BackColor = System.Drawing.Color.Black;
+            this.picCamera.SizeMode = PictureBoxSizeMode.Zoom;
+
+            this.btnStartCamera = new System.Windows.Forms.Button();
+            this.tabProduct.Controls.Add(this.btnSaveProduct);
+
+            // =====================================================
+            // CAMERA TAB
+            // =====================================================
+
+            this.tabCamera.Text = "  📷  Camera Config  ";
+            this.tabCamera.Padding = new System.Windows.Forms.Padding(4);
+
+            this.grpCamera = new System.Windows.Forms.GroupBox();
+            this.grpCamera.Text = "MindVision Camera";
+            this.grpCamera.Location = new System.Drawing.Point(8, 8);
+            this.grpCamera.Size = new System.Drawing.Size(870, 600);
+
+            this.lblCameraProduct = new System.Windows.Forms.Label();
+            this.lblCameraProduct.Text = "Select Product";
+            this.lblCameraProduct.Location = new System.Drawing.Point(20, 30);
+            this.lblCameraProduct.AutoSize = true;
+
+            this.cmbCameraProduct = new System.Windows.Forms.ComboBox();
+            this.cmbCameraProduct.Location = new System.Drawing.Point(20, 55);
+            this.cmbCameraProduct.Size = new System.Drawing.Size(220, 28);
+            this.cmbCameraProduct.DropDownStyle = ComboBoxStyle.DropDownList;
+
+            this.picCamera = new System.Windows.Forms.PictureBox();
+            this.picCamera.Location = new System.Drawing.Point(280, 30);
+            this.picCamera.Size = new System.Drawing.Size(550, 420);
+            this.picCamera.BorderStyle = BorderStyle.FixedSingle;
+            this.picCamera.BackColor = System.Drawing.Color.Black;
+            this.picCamera.SizeMode = PictureBoxSizeMode.Zoom;
+
+            this.btnStartCamera = new System.Windows.Forms.Button();
+            this.btnStartCamera.Text = "Start";
+            this.btnStartCamera.Location = new System.Drawing.Point(280, 470);
+            this.btnStartCamera.Size = new System.Drawing.Size(120, 35);
+            this.btnStartCamera.Click += btnStartCamera_Click;
+
+            this.btnStopCamera = new System.Windows.Forms.Button();
+            this.btnStopCamera.Text = "Stop";
+            this.btnStopCamera.Location = new System.Drawing.Point(420, 470);
+            this.btnStopCamera.Size = new System.Drawing.Size(120, 35);
+            this.btnStopCamera.Click += btnStopCamera_Click;
+
+            this.chkHardwareTrigger = new System.Windows.Forms.CheckBox();
+            this.chkHardwareTrigger.Text = "Use Sensor Trigger";
+            this.chkHardwareTrigger.Location = new System.Drawing.Point(560, 478);
+            this.chkHardwareTrigger.AutoSize = true;
+            this.chkHardwareTrigger.Checked = true;
+
+            this.lblCameraDetails = new System.Windows.Forms.Label();
+            this.lblCameraDetails.Location = new System.Drawing.Point(20, 120);
+            this.lblCameraDetails.Size = new System.Drawing.Size(220, 250);
+            this.lblCameraDetails.Text = "Camera Details";
+
+            this.grpCamera.Controls.Add(this.lblCameraProduct);
+            this.grpCamera.Controls.Add(this.cmbCameraProduct);
+            this.grpCamera.Controls.Add(this.picCamera);
+            this.grpCamera.Controls.Add(this.btnStartCamera);
+            this.grpCamera.Controls.Add(this.btnStopCamera);
+            this.grpCamera.Controls.Add(this.chkHardwareTrigger);
+            this.grpCamera.Controls.Add(this.lblCameraDetails);
+
+            this.tabCamera.Controls.Add(this.grpCamera);
+
+
+
+
+
+
+
+            this.ResumeLayout(false);
+        }
+
+        // ─────────────────────────────────────────────
+        //  Layout helpers
+        // ─────────────────────────────────────────────
+
+        private void AddLabel(System.Windows.Forms.Control parent, System.Windows.Forms.Label lbl, string text, int x, int y)
+        {
+            lbl.AutoSize = true;
+            lbl.Location = new System.Drawing.Point(x, y + 3);
+            lbl.Text     = text;
+            parent.Controls.Add(lbl);
+        }
+
+        private void AddText(System.Windows.Forms.Control parent, System.Windows.Forms.TextBox txt, int x, int y, int w)
+        {
+            txt.Location = new System.Drawing.Point(x, y);
+            txt.Size     = new System.Drawing.Size(w, 22);
+            parent.Controls.Add(txt);
+        }
+
+        // ─────────────────────────────────────────────
+        //  Control declarations
+        // ─────────────────────────────────────────────
+        private System.Windows.Forms.TabControl   tabControl1;
+        private System.Windows.Forms.TabPage      tabHardware, tabProduct;
+        private System.Windows.Forms.GroupBox     grpCompany, grpNetwork, grpMachine, grpModBus, grpShifts, grpS3;
+        private System.Windows.Forms.GroupBox     grpDefault, grpWeightList;
+        private System.Windows.Forms.Button       btnSaveHardware, btnBrowseSettings;
+        private System.Windows.Forms.Button       btnSaveProduct,  btnBrowseWeights;
+        private System.Windows.Forms.Label        lblSettingsPath, lblWeightsPath;
+        private System.Windows.Forms.Label        lblCompanyName, lblCompanyId, lblState, lblDistrict, lblAddress, lblLat, lblLon;
+        private System.Windows.Forms.TextBox      txtCompanyName, txtCompanyId, txtState, txtDistrict, txtAddress, txtLat, txtLon;
+        private System.Windows.Forms.Label        lblTcpIpAddress, lblTcpIpPort, lblCrateResetHour, lblCrateResetMinute;
+        private System.Windows.Forms.TextBox      txtTcpIpAddress, txtTcpIpPort, txtCrateResetHour, txtCrateResetMinute;
+        private System.Windows.Forms.CheckBox     chkUseTcp, chkIsResetNegated;
+        private System.Windows.Forms.Label        lblComPort, lblBaudRate, lblParity, lblDataBits, lblStopBits;
+        private System.Windows.Forms.Label        lblTriggerDelay, lblOnTime, lblProcessTimeBuffer, lblPreWaitTime, lblPostWaitTime;
+        private System.Windows.Forms.Label        lblIPAddress, lblHost, lblPort;
+        private System.Windows.Forms.TextBox      txtComPort, txtBaudRate, txtDataBits;
+        private System.Windows.Forms.TextBox      txtTriggerDelay, txtOnTime, txtProcessTimeBuffer, txtPreWaitTime, txtPostWaitTime;
+        private System.Windows.Forms.TextBox      txtIPAddress, txtHost, txtPort;
+        private System.Windows.Forms.ComboBox     cmbParity, cmbStopBits;
+        private System.Windows.Forms.CheckBox     chkUseSerialPort, chkUseReject, chkUseModBus;
+        private System.Windows.Forms.Label        lblModBusIP, lblModBusPort, lblModBusDeviceId, lblModBusDelay, lblModBusTimeout;
+        private System.Windows.Forms.TextBox      txtModBusIP, txtModBusPort, txtModBusDeviceId, txtModBusDelay, txtModBusTimeout;
+        private System.Windows.Forms.CheckBox     chkModBusTCP, chkModBusRejection;
+        private System.Windows.Forms.DataGridView dgvShifts;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colShiftName, colShiftStart, colShiftEnd;
+        private System.Windows.Forms.Label        lblBucketName, lblAWSRegion, lblAccessKey, lblAccessSecret;
+        private System.Windows.Forms.TextBox      txtBucketName, txtAWSRegion, txtAccessKey, txtAccessSecret;
+        private System.Windows.Forms.CheckBox     chkUseS3;
+        private System.Windows.Forms.Label        lblDefaultProduct, lblDefaultMin, lblDefaultMax;
+        private System.Windows.Forms.TextBox      txtDefaultProduct, txtDefaultMin, txtDefaultMax;
+        private System.Windows.Forms.DataGridView dgvWeights;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colProduct, colMinWeight, colMaxWeight;
+
+
+        //camera tab added
+        private System.Windows.Forms.TabPage tabCamera;
+        private System.Windows.Forms.GroupBox grpCamera;
+        private System.Windows.Forms.Label lblCameraProduct;
+        private System.Windows.Forms.ComboBox cmbCameraProduct;
+        private System.Windows.Forms.PictureBox picCamera;
+        private System.Windows.Forms.Button btnStartCamera;
+        private System.Windows.Forms.Button btnStopCamera;
+        private System.Windows.Forms.Label lblCameraDetails;
+
+        private System.Windows.Forms.GroupBox grpCameraInfo;
+        private System.Windows.Forms.Label lblCameraName;
+        private System.Windows.Forms.Label lblCameraSerial;
+        private System.Windows.Forms.Label lblCameraIP;
+        private System.Windows.Forms.Label lblCameraExposure;
+        private System.Windows.Forms.Label lblCameraGain;
+
+        private System.Windows.Forms.TextBox txtCameraName;
+        private System.Windows.Forms.TextBox txtCameraSerial;
+        private System.Windows.Forms.TextBox txtCameraIP;
+        private System.Windows.Forms.TextBox txtCameraExposure;
+        private System.Windows.Forms.TextBox txtCameraGain;
+        private System.Windows.Forms.CheckBox chkHardwareTrigger;
+    }
+}
